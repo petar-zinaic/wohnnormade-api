@@ -1,0 +1,551 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-11-27T14:34:04.247Z",
+  "__export_source": "wohnnormade-api",
+  "resources": [
+    {
+      "_id": "wrk_wohnnormade",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "WohnNormade API",
+      "description": "Requests for every wohnnormade-api endpoint. Run Auth → Login (or Register) first: it stores the token for all protected requests.",
+      "scope": "collection",
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_wohnnormade",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:3001/api",
+        "token": "",
+        "captcha_token": "XXXX.DUMMY.TOKEN.XXXX",
+        "email": "dev@example.test",
+        "password": "devpass123",
+        "user_id": 1,
+        "recipient_id": 2,
+        "tenant_id": 1,
+        "thread_id": ""
+      },
+      "isPrivate": false,
+      "metaSortKey": 0,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "env_local",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:3001/api"
+      },
+      "isPrivate": false,
+      "metaSortKey": 1,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "fld_health",
+      "_type": "request_group",
+      "parentId": "wrk_wohnnormade",
+      "name": "Health",
+      "metaSortKey": 0,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_health",
+      "_type": "request",
+      "parentId": "fld_health",
+      "name": "Health check",
+      "method": "GET",
+      "url": "{{ _.base_url }}/",
+      "description": "Returns `Base API URL`. Same endpoint Railway uses as its health check.",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": 1,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_wohnnormade",
+      "name": "Auth",
+      "metaSortKey": 2,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_register",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Register",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "description": "Creates a user and stores the returned token. `captchaToken` is Cloudflare's dummy token, which only passes when the server's TURNSTILE_SECRET_KEY is the test secret `1x0000000000000000000000000000000AA`.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\",\n  \"name\": \"Dev\",\n  \"surname\": \"User\",\n  \"city\": \"Graz\",\n  \"country\": \"Austria\",\n  \"captchaToken\": \"{{ _.captcha_token }}\"\n}"
+      },
+      "authentication": {},
+      "metaSortKey": 3,
+      "created": 1795790044247,
+      "modified": 1795790044247,
+      "afterResponseScript": "const body = insomnia.response.json();\nif (body && body.result && body.result.token) {\n  insomnia.environment.set(\"token\", body.result.token);\n  insomnia.environment.set(\"user_id\", body.result.user.id);\n}"
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "description": "Stores the returned token (and user_id) in the environment for all protected requests.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      },
+      "authentication": {},
+      "metaSortKey": 4,
+      "created": 1795790044247,
+      "modified": 1795790044247,
+      "afterResponseScript": "const body = insomnia.response.json();\nif (body && body.result && body.result.token) {\n  insomnia.environment.set(\"token\", body.result.token);\n  insomnia.environment.set(\"user_id\", body.result.user.id);\n}"
+    },
+    {
+      "_id": "req_forgot",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Forgot password",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/forgot-password",
+      "description": "Always returns the same message. Emails a reset link; locally nothing arrives while RESEND_API_KEY is a placeholder.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\"\n}"
+      },
+      "authentication": {},
+      "metaSortKey": 5,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_reset",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Reset password",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/reset-password",
+      "description": "`token` is the 64-character hex token from the reset email link. Replace the placeholder before sending.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"token\": \"<64-hex token from the reset email>\",\n  \"newPassword\": \"newpass123\"\n}"
+      },
+      "authentication": {},
+      "metaSortKey": 6,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_change_pw",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Change password",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/auth/change-password",
+      "description": "Changes the logged-in user's password. Update the `password` env variable afterwards.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"currentPassword\": \"{{ _.password }}\",\n  \"newPassword\": \"newpass123\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 7,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "fld_users",
+      "_type": "request_group",
+      "parentId": "wrk_wohnnormade",
+      "name": "Users",
+      "description": "All user routes require a token.",
+      "metaSortKey": 8,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_users_list",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "List users",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users",
+      "description": "",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 9,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_users_get",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Get user",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "description": "",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 10,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_users_update",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Update user",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "description": "",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Dev\",\n  \"surname\": \"User\",\n  \"city\": \"Vienna\",\n  \"country\": \"Austria\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 11,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_users_delete",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Delete user",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/users/{{ _.user_id }}",
+      "description": "Deletes the user (and their communications). Deleting yourself makes the stored token useless.",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 12,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "fld_tenants",
+      "_type": "request_group",
+      "parentId": "wrk_wohnnormade",
+      "name": "Tenants",
+      "description": "Create, update and delete need a token; reading and search are public.",
+      "metaSortKey": 13,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_tenant_create",
+      "_type": "request",
+      "parentId": "fld_tenants",
+      "name": "Create tenant",
+      "method": "POST",
+      "url": "{{ _.base_url }}/tenant/create",
+      "description": "Stores the new tenant's id as tenant_id.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Max\",\n  \"surname\": \"Mustermann\",\n  \"dateOfBirth\": \"1990-05-14\",\n  \"violationType\": \"Rent Not Paid\",\n  \"description\": \"Left owing three months of rent.\",\n  \"city\": \"Graz\",\n  \"country\": \"Austria\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 14,
+      "created": 1795790044247,
+      "modified": 1795790044247,
+      "afterResponseScript": "const body = insomnia.response.json();\nif (body && body.result && body.result.id) {\n  insomnia.environment.set(\"tenant_id\", body.result.id);\n}"
+    },
+    {
+      "_id": "req_tenant_list",
+      "_type": "request",
+      "parentId": "fld_tenants",
+      "name": "List tenants",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tenant",
+      "description": "",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": 15,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_tenant_search",
+      "_type": "request",
+      "parentId": "fld_tenants",
+      "name": "Search tenants",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tenant/search",
+      "description": "`q` matches name and/or surname. `dateOfBirth` (YYYY-MM-DD) is optional — enable it to narrow results.",
+      "parameters": [
+        {
+          "name": "q",
+          "value": "Max Mustermann",
+          "disabled": false
+        },
+        {
+          "name": "dateOfBirth",
+          "value": "1990-05-14",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": 16,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_tenant_get",
+      "_type": "request",
+      "parentId": "fld_tenants",
+      "name": "Get tenant",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tenant/{{ _.tenant_id }}",
+      "description": "",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "metaSortKey": 17,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_tenant_update",
+      "_type": "request",
+      "parentId": "fld_tenants",
+      "name": "Update tenant",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/tenant/{{ _.tenant_id }}",
+      "description": "Send at least one field.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Paid back two of the three months.\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 18,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_tenant_delete",
+      "_type": "request",
+      "parentId": "fld_tenants",
+      "name": "Delete tenant",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/tenant/{{ _.tenant_id }}",
+      "description": "Also deletes the tenant's communications.",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 19,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "fld_comms",
+      "_type": "request_group",
+      "parentId": "wrk_wohnnormade",
+      "name": "Communications",
+      "description": "All communication routes require a token.",
+      "metaSortKey": 20,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_contact",
+      "_type": "request",
+      "parentId": "fld_comms",
+      "name": "Contact reporter",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communications/contact-reporter",
+      "description": "Starts a thread with another user about a tenant. `recipient_id` must be a different user than you (register a second one). Stores the new thread_id.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tenantId\": {{ _.tenant_id }},\n  \"recipientId\": {{ _.recipient_id }},\n  \"message\": \"Hi, I saw your report about this tenant and have a few questions.\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 21,
+      "created": 1795790044247,
+      "modified": 1795790044247,
+      "afterResponseScript": "const body = insomnia.response.json();\nif (body && body.result && body.result.threadId) {\n  insomnia.environment.set(\"thread_id\", body.result.threadId);\n}"
+    },
+    {
+      "_id": "req_reply",
+      "_type": "request",
+      "parentId": "fld_comms",
+      "name": "Reply to thread",
+      "method": "POST",
+      "url": "{{ _.base_url }}/communications/reply",
+      "description": "You must be a participant of the thread. Message: 20–2000 characters.",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"threadId\": \"{{ _.thread_id }}\",\n  \"message\": \"Thanks for getting back to me so quickly.\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 22,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_thread",
+      "_type": "request",
+      "parentId": "fld_comms",
+      "name": "Get thread",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communications/thread/{{ _.thread_id }}",
+      "description": "",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 23,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    },
+    {
+      "_id": "req_my_convos",
+      "_type": "request",
+      "parentId": "fld_comms",
+      "name": "My conversations",
+      "method": "GET",
+      "url": "{{ _.base_url }}/communications/my-conversations",
+      "description": "",
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 24,
+      "created": 1795790044247,
+      "modified": 1795790044247
+    }
+  ]
+}

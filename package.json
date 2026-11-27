@@ -4,7 +4,7 @@
   "description": "API for WohnNormade, a platform where landlords report tenant violations and contact each other",
   "main": "dist/server.js",
   "keywords": [],
-  "author": "tismans95@gmail.com",
+  "author": "petar1196ns@gmail.com",
   "license": "ISC",
   "scripts": {
     "development:local": "dotenv -e environments/.env.local -- nodemon",
