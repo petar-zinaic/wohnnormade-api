@@ -21,7 +21,7 @@ export default class TenantController extends BaseController<TenantService> {
     this._responseHandler.processResponse(res, result);
   };
 
-  getAllTenants = async (req: Request, res: Response): Promise<void> => {
+  getAllTenants = async (_req: Request, res: Response): Promise<void> => {
     const result = await this._service.getAllTenants();
 
     this._responseHandler.processResponse(res, result);

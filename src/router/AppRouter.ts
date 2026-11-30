@@ -13,7 +13,7 @@ export default class AppRouter {
   }
 
   get serverRoutes() {
-    this.router.get("/", (req, res) => res.send("Base API URL"));
+    this.router.get("/", (_req, res) => res.send("Base API URL"));
 
     this.router.use("/auth", new AuthRoutes().routes);
     this.router.use("/users", new UserRoutes().routes);

@@ -36,8 +36,8 @@ async function upsertSeedUser() {
 
   return prisma.user.upsert({
     where: { email: SEED_USER.email },
-    update: {},
-    create: { ...SEED_USER, password },
+    update: { emailVerifiedAt: new Date() },
+    create: { ...SEED_USER, password, emailVerifiedAt: new Date() },
   });
 }
 

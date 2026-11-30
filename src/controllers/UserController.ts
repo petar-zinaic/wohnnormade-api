@@ -15,7 +15,7 @@ export default class UserController extends BaseController<UserService> {
     this._responseHandler.processResponse(res, user);
   };
 
-  getAllUsers = async (req: Request, res: Response): Promise<void> => {
+  getAllUsers = async (_req: Request, res: Response): Promise<void> => {
     const users = await this._service.getAllUsers();
     this._responseHandler.processResponse(res, users);
   };

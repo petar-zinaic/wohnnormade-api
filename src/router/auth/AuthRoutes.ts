@@ -5,6 +5,8 @@ import {
   validateChangePasswordInput,
   validateResetPasswordInput,
   validateForgotPasswordInput,
+  validateVerifyEmailInput,
+  validateResendVerificationInput,
 } from "@middlewares/validations/validateAuthInput";
 import { authenticateToken } from "@middlewares/auth/authMiddleware";
 import BaseRoutes from "../BaseRoutes";
@@ -21,6 +23,16 @@ export default class AuthRoutes extends BaseRoutes<AuthController> {
       "/register",
       validateRegisterInput,
       asyncHandler(this._controller.register)
+    );
+    this._router.post(
+      "/verify-email",
+      validateVerifyEmailInput,
+      asyncHandler(this._controller.verifyEmail)
+    );
+    this._router.post(
+      "/resend-verification",
+      validateResendVerificationInput,
+      asyncHandler(this._controller.resendVerification)
     );
     this._router.post(
       "/login",

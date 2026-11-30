@@ -27,5 +27,10 @@ export default {
     status: HTTP_STATUS.BAD_REQUEST,
     message: "Captcha verification failed. Please try again.",
     internal_code: INTERNAL_CODE.INVALID_CAPTCHA
+  },
+  [INTERNAL_CODE.INVALID_VERIFICATION_CODE]: {
+    status: HTTP_STATUS.BAD_REQUEST,
+    message: "Verification code is invalid or has expired. Please request a new code.",
+    internal_code: INTERNAL_CODE.INVALID_VERIFICATION_CODE
   }
 }

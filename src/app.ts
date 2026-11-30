@@ -53,7 +53,7 @@ class WohnnormadeApp {
       path.join(__dirname, "public", "documentation")
     );
 
-    this.app.get(swaggerUrl, (req, res) => {
+    this.app.get(swaggerUrl, (_req, res) => {
       res.type("yaml").send(swaggerYAML);
     });
 

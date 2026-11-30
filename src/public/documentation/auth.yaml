@@ -2,7 +2,22 @@ paths:
   /auth/register:
     post:
       summary: Register a new user
+      description: >
+        Creates an unconfirmed account and emails a 6-digit verification code
+        (valid 15 minutes). No token is returned: the user finishes sign-up
+        with `POST /auth/verify-email`. Registering again with an email that
+        is still unconfirmed replaces the password and details and sends a new
+        code (at most one code per 60 seconds and 5 per 24 hours per account).
       tags: [Authentication]
+      parameters:
+        - name: Accept-Language
+          in: header
+          required: false
+          description: Language of the email sent by this request. `en` gives English; anything else, or no header, gives German.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
       requestBody:
         required: true
         content:
@@ -11,11 +26,11 @@ paths:
               $ref: "#/components/schemas/RegisterRequest"
       responses:
         200:
-          description: User registered successfully
+          description: Account created, verification code sent
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuthResponse"
+                $ref: "#/components/schemas/RegisterResponse"
         400:
           description: Validation error (unknown fields are rejected) or captcha verification failed (`invalid_captcha`)
           content:
@@ -23,7 +38,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         409:
-          description: User with this email already exists
+          description: A confirmed account with this email already exists
           content:
             application/json:
               schema:
@@ -39,6 +54,15 @@ paths:
     post:
       summary: Login with email and password
       tags: [Authentication]
+      parameters:
+        - name: Accept-Language
+          in: header
+          required: false
+          description: Language of the email sent by this request. `en` gives English; anything else, or no header, gives German.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
       requestBody:
         required: true
         content:
@@ -60,6 +84,93 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         401:
           description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        403:
+          description: >
+            Password is correct but the email is not confirmed
+            (`email_not_verified`). A new verification code is emailed
+            (subject to the send limits); finish with `POST /auth/verify-email`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/verify-email:
+    post:
+      summary: Confirm email with the verification code
+      description: >
+        Confirms the email with the 6-digit code from the verification email
+        and logs the user in. A code allows 5 tries and expires after 15
+        minutes.
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyEmailRequest"
+      responses:
+        200:
+          description: Email confirmed, user logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        400:
+          description: Code is wrong, expired or out of tries (`invalid_verification_code`), or validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/resend-verification:
+    post:
+      summary: Send a new verification code
+      description: >
+        Emails a new code if the email belongs to an unconfirmed account and
+        the send limits allow it (one code per 60 seconds, 5 per 24 hours).
+        Always returns the same response so it cannot be used to check
+        whether an email is registered.
+      tags: [Authentication]
+      parameters:
+        - name: Accept-Language
+          in: header
+          required: false
+          description: Language of the email sent by this request. `en` gives English; anything else, or no header, gives German.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResendVerificationRequest"
+      responses:
+        200:
+          description: Request processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        400:
+          description: Validation error
           content:
             application/json:
               schema:
@@ -118,6 +229,15 @@ paths:
         invalidates earlier unused links. Always returns the same response so
         it cannot be used to check whether an email is registered.
       tags: [Authentication]
+      parameters:
+        - name: Accept-Language
+          in: header
+          required: false
+          description: Language of the email sent by this request. `en` gives English; anything else, or no header, gives German.
+          schema:
+            type: string
+            enum: [de, en]
+            default: de
       requestBody:
         required: true
         content:
@@ -147,7 +267,9 @@ paths:
   /auth/reset-password:
     post:
       summary: Reset password with token
-      description: Sets a new password using the token from the reset email. Each token works once.
+      description: >
+        Sets a new password using the token from the reset email. Each token
+        works once. Also confirms the email if it was not confirmed yet.
       tags: [Authentication]
       requestBody:
         required: true
@@ -199,6 +321,55 @@ components:
           type: string
           description: Cloudflare Turnstile token from the sign-up form, verified with Cloudflare
           example: "0.AbCdEf..."
+
+    VerifyEmailRequest:
+      type: object
+      required:
+        - email
+        - code
+      properties:
+        email:
+          type: string
+          format: email
+          example: "user@example.com"
+        code:
+          type: string
+          pattern: "^\\d{6}$"
+          description: 6-digit code from the verification email
+          example: "042317"
+
+    ResendVerificationRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          example: "user@example.com"
+
+    RegisterResponse:
+      type: object
+      properties:
+        result:
+          type: object
+          properties:
+            email:
+              type: string
+              format: email
+              example: "user@example.com"
+            verificationRequired:
+              type: boolean
+              example: true
+            message:
+              type: string
+              example: "We sent a verification code to your email. Enter it to finish registration."
+        status:
+          type: boolean
+          default: true
+        error:
+          type: object
+          default: {}
 
     LoginRequest:
       type: object

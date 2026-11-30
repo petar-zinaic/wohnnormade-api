@@ -5,7 +5,7 @@ import { InvalidRequestException } from "@utility/exceptions";
 
 export function validateUpdateTenantInput(
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) {
   const { error, value } = updateTenantInputSchema.validate(req.body);

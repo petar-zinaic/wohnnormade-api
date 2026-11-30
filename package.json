@@ -4,7 +4,7 @@
   "description": "API for WohnNormade, a platform where landlords report tenant violations and contact each other",
   "main": "dist/server.js",
   "keywords": [],
-  "author": "tismans95@gmail.com",
+  "author": "petar1196ns@gmail.com",
   "license": "ISC",
   "scripts": {
     "development:local": "dotenv -e environments/.env.local -- nodemon",
@@ -20,7 +20,9 @@
     "copy-public": "cpx \"src/public/**/*\" dist/public",
     "start": "node -r module-alias/register ./dist/server.js",
     "postinstall": "npx prisma generate",
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "ts-node prisma/seed.ts",
+    "cleanup:unverified": "ts-node prisma/cleanupUnverifiedUsers.ts",
+    "cleanup:unverified:local": "dotenv -e environments/.env.local -- ts-node prisma/cleanupUnverifiedUsers.ts"
   },
   "_moduleAliases": {
     "@enums": "dist/enums",

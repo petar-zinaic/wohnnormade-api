@@ -1,4 +1,9 @@
-import { PasswordResetToken, Prisma, User } from "@prisma/client";
+import {
+  EmailVerificationCode,
+  PasswordResetToken,
+  Prisma,
+  User,
+} from "@prisma/client";
 import BaseRepository from "./BaseRepository";
 import { CreateUserInput, UpdateUserInput } from "@requestType/AuthTypes";
 
@@ -133,10 +138,81 @@ export default class UserRepository extends BaseRepository {
         where: { id: userId },
         data: { password: hashedPassword },
       }),
+      this.prismaClient.user.updateMany({
+        where: { id: userId, emailVerifiedAt: null },
+        data: { emailVerifiedAt: new Date() },
+      }),
+      this.prismaClient.emailVerificationCode.deleteMany({
+        where: { userId },
+      }),
       this.prismaClient.passwordResetToken.update({
         where: { id: tokenId },
         data: { usedAt: new Date() },
       }),
     ]);
+  }
+
+  async updateUnverifiedUser(
+    userId: number,
+    userData: CreateUserInput & { password: string }
+  ): Promise<User> {
+    const { password, name, surname, city, country } = userData;
+
+    return await this.prismaClient.user.update({
+      where: { id: userId },
+      data: { password, name, surname, city, country },
+    });
+  }
+
+  async findVerificationCode(
+    userId: number
+  ): Promise<EmailVerificationCode | null> {
+    return await this.prismaClient.emailVerificationCode.findUnique({
+      where: { userId },
+    });
+  }
+
+  async upsertVerificationCode(
+    userId: number,
+    data: {
+      codeHash: string;
+      expiresAt: Date;
+      sentCount: number;
+      windowStartedAt: Date;
+    }
+  ): Promise<EmailVerificationCode> {
+    const values = { ...data, attempts: 0, createdAt: new Date() };
+
+    return await this.prismaClient.emailVerificationCode.upsert({
+      where: { userId },
+      create: { userId, ...values },
+      update: values,
+    });
+  }
+
+  async consumeVerificationAttempt(
+    codeId: number,
+    maxAttempts: number
+  ): Promise<boolean> {
+    const { count } = await this.prismaClient.emailVerificationCode.updateMany({
+      where: { id: codeId, attempts: { lt: maxAttempts } },
+      data: { attempts: { increment: 1 } },
+    });
+
+    return count === 1;
+  }
+
+  async markEmailVerified(userId: number): Promise<User> {
+    const [user] = await this.prismaClient.$transaction([
+      this.prismaClient.user.update({
+        where: { id: userId },
+        data: { emailVerifiedAt: new Date() },
+      }),
+      this.prismaClient.emailVerificationCode.deleteMany({
+        where: { userId },
+      }),
+    ]);
+
+    return user;
   }
 }

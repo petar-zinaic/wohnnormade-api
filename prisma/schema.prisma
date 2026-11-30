@@ -15,12 +15,27 @@ model User {
   surname               String?
   city                  String?
   country               String?
+  emailVerifiedAt       DateTime?
   tenants               Tenant[]  @relation("UserTenants")
   sentCommunications    LandlordCommunication[] @relation("CommunicationSender")
   receivedCommunications LandlordCommunication[] @relation("CommunicationRecipient")
   passwordResetTokens   PasswordResetToken[]
+  emailVerificationCode EmailVerificationCode?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime @updatedAt
+}
+
+model EmailVerificationCode {
+  id               Int       @id @default(autoincrement())
+  userId           Int       @unique
+  codeHash         String
+  expiresAt        DateTime
+  attempts         Int       @default(0)
+  sentCount        Int       @default(1)
+  windowStartedAt  DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model PasswordResetToken {

@@ -44,3 +44,19 @@ export const resetPasswordSchema = Joi.object({
 export const forgotPasswordSchema = Joi.object({
   email: emailSchema.required(),
 });
+
+export const verifyEmailSchema = Joi.object({
+  email: emailSchema.required(),
+  code: Joi.string()
+    .pattern(/^\d{6}$/)
+    .required()
+    .messages({
+      "string.pattern.base": "Verification code must be 6 digits",
+      "string.empty": "Verification code is required",
+      "any.required": "Verification code is required",
+    }),
+});
+
+export const resendVerificationSchema = Joi.object({
+  email: emailSchema.required(),
+});
