@@ -4,7 +4,7 @@ import { InvalidRequestException } from "@utility/exceptions";
 
 export const validateUpdateUserInput = (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   const { error } = updateUserSchema.validate(req.body);
@@ -18,7 +18,7 @@ export const validateUpdateUserInput = (
 
 export const validateUserId = (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   const { error } = userIdSchema.validate(req.params);

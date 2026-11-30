@@ -5,11 +5,13 @@ export enum INTERNAL_CODE {
     INVALID_QUERY = "invalid_query",
     INVALID_RESET_TOKEN = "invalid_reset_token",
     INVALID_CAPTCHA = "invalid_captcha",
+    INVALID_VERIFICATION_CODE = "invalid_verification_code",
     //401 - Unauthorized
     MISSING_TOKEN = "missing_token",
     INVALID_CREDENTIALS = "invalid_credentials",
     //403 - Forbidden
     FORBIDDEN = "forbidden",
+    EMAIL_NOT_VERIFIED = "email_not_verified",
     //404 - Not Found
     NOT_FOUND = "not_found",
     //409

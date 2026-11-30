@@ -6,7 +6,7 @@ import envConfig from "@config/environment";
 
 export const authenticateToken = (
   req: AuthRequest,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   const authHeader = req.headers["authorization"];

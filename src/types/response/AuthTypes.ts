@@ -13,7 +13,17 @@ export interface AuthResponse {
 
 export interface LoginResponse extends AuthResponse {}
 
-export interface RegisterResponse extends AuthResponse {}
+export interface RegisterResponse {
+  email: string;
+  verificationRequired: true;
+  message: string;
+}
+
+export interface VerifyEmailResponse extends AuthResponse {}
+
+export interface ResendVerificationResponse {
+  message: string;
+}
 
 export interface ChangePasswordResponse {
   message: string;

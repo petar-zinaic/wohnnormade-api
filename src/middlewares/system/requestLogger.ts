@@ -31,7 +31,7 @@ const getStatusColor = (statusCode: number) => {
 
 const requestLogger = (req: Request, res: Response, next: NextFunction) => {
   const startTime = Date.now();
-  const ip = req.ip || req.connection.remoteAddress || "unknown";
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
 
   res.on("finish", () => {
     const duration = Date.now() - startTime;

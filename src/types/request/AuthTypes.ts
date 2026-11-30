@@ -27,6 +27,15 @@ export interface ForgotPasswordInput {
   email: string;
 }
 
+export interface VerifyEmailInput {
+  email: string;
+  code: string;
+}
+
+export interface ResendVerificationInput {
+  email: string;
+}
+
 export interface CreateUserInput {
   email: string;
   password: string;

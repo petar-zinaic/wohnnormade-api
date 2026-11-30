@@ -5,12 +5,14 @@ import {
   changePasswordSchema,
   resetPasswordSchema,
   forgotPasswordSchema,
+  verifyEmailSchema,
+  resendVerificationSchema,
 } from "./schemas/authSchemas";
 import { InvalidRequestException } from "@utility/exceptions";
 
 export const validateRegisterInput = (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   const { error } = registerSchema.validate(req.body);
@@ -24,7 +26,7 @@ export const validateRegisterInput = (
 
 export const validateLoginInput = (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   const { error } = loginSchema.validate(req.body);
@@ -38,7 +40,7 @@ export const validateLoginInput = (
 
 export const validateChangePasswordInput = (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   const { error } = changePasswordSchema.validate(req.body);
@@ -52,7 +54,7 @@ export const validateChangePasswordInput = (
 
 export const validateResetPasswordInput = (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   const { error } = resetPasswordSchema.validate(req.body);
@@ -66,10 +68,38 @@ export const validateResetPasswordInput = (
 
 export const validateForgotPasswordInput = (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ) => {
   const { error } = forgotPasswordSchema.validate(req.body);
+
+  if (error) {
+    throw new InvalidRequestException(error.details[0].message);
+  }
+
+  next();
+};
+
+export const validateVerifyEmailInput = (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) => {
+  const { error } = verifyEmailSchema.validate(req.body);
+
+  if (error) {
+    throw new InvalidRequestException(error.details[0].message);
+  }
+
+  next();
+};
+
+export const validateResendVerificationInput = (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) => {
+  const { error } = resendVerificationSchema.validate(req.body);
 
   if (error) {
     throw new InvalidRequestException(error.details[0].message);

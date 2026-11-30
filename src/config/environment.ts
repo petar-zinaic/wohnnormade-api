@@ -41,7 +41,7 @@ export default {
   },
   email: {
     resendApiKey: getEnvVariable("RESEND_API_KEY"),
-    fromEmail: getEnvVariable("FROM_EMAIL", "noreply@wohnnormade.com"),
+    fromEmail: getEnvVariable("FROM_EMAIL", "noreply@wohnnomade.com"),
     clientUrl: getEnvVariable("CLIENT_URL", "http://localhost:3000"),
   },
   captcha: {
