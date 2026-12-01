@@ -22,7 +22,7 @@ NODE_ENV=local
 # Email Configuration (Resend)
 # Get your API key from: https://resend.com/api-keys
 RESEND_API_KEY="re_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-FROM_EMAIL="noreply@wohnnormade.com"
+FROM_EMAIL="noreply@wohnnomade.com"
 CLIENT_URL="http://localhost:3000"
 ```
 
